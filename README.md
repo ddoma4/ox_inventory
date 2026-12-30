@@ -19,20 +19,14 @@ Shops, stashes, crafting, weapons, item metadata and the exports come from the o
 - FXServer build 6116 or newer, with OneSync
 - [oxmysql](https://github.com/overextended/oxmysql) and a MySQL or MariaDB database
 - [ddoma4/ox_lib](https://github.com/ddoma4/ox_lib). The original ox_lib has no appearance window or action text.
-- [Bun](https://bun.sh), to build the interface
 
 ## Installation
 
-The built interface isn't stored in this repository, so build it once after downloading, and again after each update:
+1. Download the zip from the [latest release](https://github.com/ddoma4/ox_inventory/releases/latest). It's ready to use, with nothing to build.
+2. Unzip it into your server's `resources` folder.
+3. Add the lines below to `server.cfg`.
 
-```sh
-git clone https://github.com/ddoma4/ox_inventory.git
-cd ox_inventory/web
-bun install
-bun run build
-```
-
-The resource folder must be named `ox_inventory`. Then add this to `server.cfg`:
+The resource folder must be named `ox_inventory`.
 
 ```cfg
 ensure oxmysql
@@ -68,14 +62,18 @@ Put these above `ensure ox_inventory`. The original's other settings also work.
 
 The action text is translated into English and Hungarian. Other languages show it in English.
 
-## Working on the interface
+## Building from source
+
+The built interface isn't stored in this repository. You need [Bun](https://bun.sh) to build it:
 
 ```sh
-cd web
-bun start
+git clone https://github.com/ddoma4/ox_inventory.git
+cd ox_inventory/web
+bun install
+bun run build
 ```
 
-This opens the interface in a browser with sample data. `bun run build` checks the types and builds it, and `bun run format` formats the code.
+The Lua code needs no building. `bun start` opens the interface in a browser with sample data. `bun run format` formats the code.
 
 ## Licence
 
