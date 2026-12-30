@@ -37,16 +37,20 @@ end)
 
 local db = {}
 
----@param schema { [string]: { table: string, col: string }}
+---@param schema { user: { table: string, col: string }, vehicle?: { table: string, col: string } }
 function db.setup(schema)
     for k, v in pairs(Query) do
-        Query[k] = v:gsub('{user_table}', schema.user.table):gsub('{user_column}', schema.user.col):gsub(
-            '{vehicle_table}',
-            schema.vehicle.table):gsub('{vehicle_column}', schema.vehicle.col)
+        v = v:gsub('{user_table}', schema.user.table):gsub('{user_column}', schema.user.col)
+
+        if schema.vehicle then
+            v = v:gsub('{vehicle_table}', schema.vehicle.table):gsub('{vehicle_column}', schema.vehicle.col)
+        end
+
+        Query[k] = v
     end
 
     CreateThread(function()
-        local result = MySQL.query.await(('SHOW COLUMNS FROM `%s`'):format(schema.vehicle.table))
+        local result = schema.vehicle and MySQL.query.await(('SHOW COLUMNS FROM `%s`'):format(schema.vehicle.table))
 
         if result then
             local glovebox, trunk

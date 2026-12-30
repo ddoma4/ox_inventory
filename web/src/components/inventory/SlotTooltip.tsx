@@ -1,122 +1,129 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  faClock,
+  faFingerprint,
+  faGaugeHigh,
+  faGun,
+  faPalette,
+  faScrewdriverWrench,
+  faTag,
+} from '@fortawesome/free-solid-svg-icons';
+import { Chip, Separator } from '@heroui/react';
+import React, { useMemo } from 'react';
 import { Inventory, SlotWithItem } from '../../typings';
-import React, { Fragment, useMemo } from 'react';
 import { Items } from '../../store/items';
 import { Locale } from '../../store/locale';
 import { useAppSelector } from '../../store';
-import ClockIcon from '../utils/icons/ClockIcon';
-import { getItemUrl } from '../../helpers';
-import Divider from '../utils/Divider';
+import { getItemLabel, getItemUrl } from '../../helpers';
+import Icon from '../utils/Icon';
 import Markdown from '../utils/Markdown';
+
+const Row: React.FC<{ label: string; icon: IconDefinition; children: React.ReactNode }> = ({
+  label,
+  icon,
+  children,
+}) => (
+  <div className="flex justify-between gap-4">
+    <dt className="shrink-0 text-muted">
+      <Icon icon={icon} className="me-1.5" />
+      {label}
+    </dt>
+    <dd className="min-w-0 text-end font-medium break-words">{children}</dd>
+  </div>
+);
+
+const ingredientText = (name: string, count: number) => {
+  const label = Items[name]?.label || name;
+  if (count >= 1) return `${count}x ${label}`;
+  return count === 0 ? label : `${Math.round(count * 100)}% ${label}`;
+};
 
 const SlotTooltip: React.ForwardRefRenderFunction<
   HTMLDivElement,
   { item: SlotWithItem; inventoryType: Inventory['type']; style: React.CSSProperties }
 > = ({ item, inventoryType, style }, ref) => {
   const additionalMetadata = useAppSelector((state) => state.inventory.additionalMetadata);
-  const itemData = useMemo(() => Items[item.name], [item]);
-  const ingredients = useMemo(() => {
-    if (!item.ingredients) return null;
-    return Object.entries(item.ingredients).sort((a, b) => a[1] - b[1]);
-  }, [item]);
-  const description = item.metadata?.description || itemData?.description;
-  const ammoName = itemData?.ammoName && Items[itemData?.ammoName]?.label;
+  const itemData = Items[item.name];
+  const metadata = item.metadata;
+  const isCrafting = inventoryType === 'crafting';
+  const ingredients = useMemo(
+    () => (item.ingredients ? Object.entries(item.ingredients).sort((a, b) => a[1] - b[1]) : []),
+    [item]
+  );
+  const description = metadata?.description || itemData?.description;
+  const ammoName = itemData?.ammoName && Items[itemData.ammoName]?.label;
+
+  const rows: [label: string, value: React.ReactNode, icon: IconDefinition][] = [];
+
+  if (itemData && !isCrafting) {
+    if (item.durability !== undefined)
+      rows.push([Locale.ui_durability, `${Math.trunc(item.durability)}%`, faGaugeHigh]);
+    if (metadata?.ammo !== undefined) rows.push([Locale.ui_ammo, metadata.ammo, faGun]);
+    if (ammoName) rows.push([Locale.ammo_type, ammoName, faGun]);
+    if (metadata?.serial) rows.push([Locale.ui_serial, metadata.serial, faFingerprint]);
+    if (metadata?.components?.[0])
+      rows.push([
+        Locale.ui_components,
+        metadata.components.map((component: string) => Items[component]?.label || component).join(', '),
+        faScrewdriverWrench,
+      ]);
+    if (metadata?.weapontint) rows.push([Locale.ui_tint, metadata.weapontint, faPalette]);
+    for (const data of additionalMetadata)
+      if (metadata?.[data.metadata]) rows.push([data.value, metadata[data.metadata], faTag]);
+  }
 
   return (
-    <>
-      {!itemData ? (
-        <div className="tooltip-wrapper" ref={ref} style={style}>
-          <div className="tooltip-header-wrapper">
-            <p>{item.name}</p>
-          </div>
-          <Divider />
-        </div>
-      ) : (
-        <div style={{ ...style }} className="tooltip-wrapper" ref={ref}>
-          <div className="tooltip-header-wrapper">
-            <p>{item.metadata?.label || itemData.label || item.name}</p>
-            {inventoryType === 'crafting' ? (
-              <div className="tooltip-crafting-duration">
-                <ClockIcon />
-                <p>{(item.duration !== undefined ? item.duration : 3000) / 1000}s</p>
-              </div>
-            ) : (
-              <p>{item.metadata?.type}</p>
-            )}
-          </div>
-          <Divider />
-          {description && (
-            <div className="tooltip-description">
-              <Markdown content={description} className="tooltip-markdown" />
-            </div>
-          )}
-          {inventoryType !== 'crafting' ? (
-            <>
-              {item.durability !== undefined && (
-                <p>
-                  {Locale.ui_durability}: {Math.trunc(item.durability)}
-                </p>
-              )}
-              {item.metadata?.ammo !== undefined && (
-                <p>
-                  {Locale.ui_ammo}: {item.metadata.ammo}
-                </p>
-              )}
-              {ammoName && (
-                <p>
-                  {Locale.ammo_type}: {ammoName}
-                </p>
-              )}
-              {item.metadata?.serial && (
-                <p>
-                  {Locale.ui_serial}: {item.metadata.serial}
-                </p>
-              )}
-              {item.metadata?.components && item.metadata?.components[0] && (
-                <p>
-                  {Locale.ui_components}:{' '}
-                  {(item.metadata?.components).map((component: string, index: number, array: []) =>
-                    index + 1 === array.length ? Items[component]?.label : Items[component]?.label + ', '
-                  )}
-                </p>
-              )}
-              {item.metadata?.weapontint && (
-                <p>
-                  {Locale.ui_tint}: {item.metadata.weapontint}
-                </p>
-              )}
-              {additionalMetadata.map((data: { metadata: string; value: string }, index: number) => (
-                <Fragment key={`metadata-${index}`}>
-                  {item.metadata && item.metadata[data.metadata] && (
-                    <p>
-                      {data.value}: {item.metadata[data.metadata]}
-                    </p>
-                  )}
-                </Fragment>
-              ))}
-            </>
-          ) : (
-            <div className="tooltip-ingredients">
-              {ingredients &&
-                ingredients.map((ingredient) => {
-                  const [item, count] = [ingredient[0], ingredient[1]];
-                  return (
-                    <div className="tooltip-ingredient" key={`ingredient-${item}`}>
-                      <img src={getItemUrl(item)} alt="item-image" />
-                      <p>
-                        {count >= 1
-                          ? `${count}x ${Items[item]?.label || item}`
-                          : count === 0
-                            ? `${Items[item]?.label || item}`
-                            : count < 1 && `${count * 100}% ${Items[item]?.label || item}`}
-                      </p>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </div>
+    <div
+      ref={ref}
+      style={style}
+      className="ox-panel pointer-events-none z-50 flex w-64 flex-col gap-2.5 rounded-2xl p-3.5 text-xs"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-sm font-semibold break-words">{getItemLabel(item)}</p>
+        {isCrafting ? (
+          <Chip size="sm" variant="soft" className="shrink-0 tabular-nums">
+            <Icon icon={faClock} />
+            {(item.duration ?? 3000) / 1000}s
+          </Chip>
+        ) : (
+          metadata?.type && (
+            <Chip size="sm" variant="soft" className="shrink-0">
+              {metadata.type}
+            </Chip>
+          )
+        )}
+      </div>
+      {itemData && description && <Markdown content={description} className="leading-relaxed text-muted" />}
+      {rows.length > 0 && (
+        <>
+          <Separator />
+          <dl className="flex flex-col gap-1.5">
+            {rows.map(([label, value, icon], index) => (
+              <Row key={index} label={label} icon={icon}>
+                {value}
+              </Row>
+            ))}
+          </dl>
+        </>
       )}
-    </>
+      {isCrafting && ingredients.length > 0 && (
+        <>
+          <Separator />
+          <ul className="flex flex-col gap-1.5">
+            {ingredients.map(([name, count]) => (
+              <li key={name} className="flex items-center gap-2">
+                <img
+                  src={getItemUrl(name)}
+                  alt=""
+                  className="size-7 rounded-lg bg-surface-secondary object-contain p-0.5"
+                />
+                {ingredientText(name, count)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 };
 

@@ -174,7 +174,9 @@ local function loadInventoryData(data, player, ignoreSecurityChecks)
 			local storage = Vehicles[data.type].models[model] or Vehicles[data.type][class]
             local dbId
 
-            if server.getOwnedVehicleId then
+            if shared.framework == 'standalone' then
+                dbId = nil
+            elseif server.getOwnedVehicleId then
                 dbId = server.getOwnedVehicleId(entity)
             else
                 dbId = data.id:sub(6)
@@ -629,7 +631,10 @@ function Inventory.Create(id, label, invType, slots, weight, maxWeight, owner, i
         dbId = dbId
 	}
 
-	if invType == 'drop' or invType == 'temp' or invType == 'dumpster' then
+	-- Without a framework there are no owned vehicles, so there is nowhere to save a trunk or glovebox.
+	local isTemporaryVehicle = shared.framework == 'standalone' and (invType == 'trunk' or invType == 'glovebox')
+
+	if invType == 'drop' or invType == 'temp' or invType == 'dumpster' or isTemporaryVehicle then
 		self.datastore = true
 	else
 		self.changed = false

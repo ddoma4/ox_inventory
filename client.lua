@@ -2,6 +2,7 @@ if not lib then return end
 
 require 'modules.bridge.client'
 require 'modules.interface.client'
+require 'modules.actiontext.client'
 
 local Utils = require 'modules.utils.client'
 local Weapon = require 'modules.weapon.client'
@@ -41,6 +42,39 @@ end)
 client.player:set('invBusy', true)
 client.player:set('invHotkeys', false)
 client.player:set('canUseWeapons', false)
+
+---Whether this version of ox_lib has an appearance window. The standard one does not.
+---@type boolean?
+local hasThemeSelector
+
+---The player's theme, read straight from where ox_lib saves it, so that both interfaces look the same.
+---Anything that was never saved keeps the interface's default.
+---@param theme table? A theme that is not saved yet. Defaults to the saved theme.
+local function getTheme(theme)
+	if hasThemeSelector == nil then
+		hasThemeSelector = pcall(function() return exports.ox_lib:getTheme() end)
+	end
+
+	if not theme then
+		local ok, saved = pcall(json.decode, GetExternalKvpString('ox_lib', 'ox_theme') or '{}')
+		theme = ok and saved
+	end
+
+	theme = type(theme) == 'table' and table.clone(theme) or {}
+	theme.accent = theme.accent or GetConvar('ox:primaryColor', 'blue')
+	theme.hasSelector = hasThemeSelector
+
+	return theme
+end
+
+AddEventHandler('ox_lib:themeChanged', function(theme)
+	SendNUIMessage({ action = 'setTheme', data = getTheme(theme) })
+end)
+
+RegisterNUICallback('openTheme', function(_, cb)
+	cb(1)
+	pcall(function() exports.ox_lib:openThemeSettings() end)
+end)
 
 local function canOpenInventory()
     if not PlayerData.loaded then
@@ -294,7 +328,8 @@ function client.openInventory(inv, data)
         action = 'setupInventory',
         data = {
             leftInventory = left,
-            rightInventory = currentInventory
+            rightInventory = currentInventory,
+            theme = getTheme()
         }
     })
 
@@ -352,7 +387,8 @@ RegisterNetEvent('ox_inventory:forceOpenInventory', function(left, right)
 		action = 'setupInventory',
 		data = {
 			leftInventory = left,
-			rightInventory = currentInventory
+			rightInventory = currentInventory,
+			theme = getTheme()
 		}
 	})
 end)
@@ -1351,7 +1387,8 @@ RegisterNetEvent('ox_inventory:setPlayerInventory', function(currentDrops, inven
 				items = PlayerData.inventory,
 				maxWeight = shared.playerweight,
 			},
-			imagepath = client.imagepath
+			imagepath = client.imagepath,
+			theme = getTheme()
 		}
 	})
 
@@ -1616,7 +1653,8 @@ RegisterNetEvent('ox_inventory:viewInventory', function(left, right)
 		action = 'setupInventory',
 		data = {
 			leftInventory = left,
-			rightInventory = currentInventory
+			rightInventory = currentInventory,
+			theme = getTheme()
 		}
 	})
 end)
@@ -1712,6 +1750,19 @@ local function isGiveTargetValid(ped, coords)
     return entity == ped and IsEntityVisible(ped)
 end
 
+---Players in the give list that is on screen.
+---@type table<number, true>
+local giveTargets = {}
+
+RegisterNUICallback('giveItemToPlayer', function(data, cb)
+	cb(1)
+
+	if usingItem or not giveTargets[data.target] then return end
+
+	giveTargets = {}
+	giveItemToTarget(data.target, data.slot, data.count)
+end)
+
 RegisterNUICallback('giveItem', function(data, cb)
 	cb(1)
 
@@ -1734,31 +1785,25 @@ RegisterNUICallback('giveItem', function(data, cb)
         end
 
         local giveList, n = {}, 0
+        giveTargets = {}
 
 		for i = 1, #nearbyPlayers do
 			local option = nearbyPlayers[i]
 
             if isGiveTargetValid(option.ped, option.coords) then
-				option.id = GetPlayerServerId(option.id)
-				local playerName = Utils.getPlayerName(option.id)
-                ---@diagnostic disable-next-line: inject-field
-				option.label = playerName
+				local serverId = GetPlayerServerId(option.id)
 				n += 1
-				giveList[n] = option
+				giveList[n] = { id = serverId, label = Utils.getPlayerName(serverId) }
+				giveTargets[serverId] = true
 			end
 		end
 
         if n == 0 then return end
 
-		lib.registerMenu({
-			id = 'ox_inventory:givePlayerList',
-			title = 'Give item',
-			options = giveList,
-		}, function(selected)
-            giveItemToTarget(giveList[selected].id, data.slot, data.count)
-        end)
-
-		return lib.showMenu('ox_inventory:givePlayerList')
+		return SendNUIMessage({
+			action = 'openGiveList',
+			data = { slot = data.slot, count = data.count, players = giveList }
+		})
 	end
 
     if cache.vehicle then

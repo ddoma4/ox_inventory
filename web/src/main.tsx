@@ -1,3 +1,4 @@
+import { I18nProvider } from '@heroui/react';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
@@ -5,7 +6,7 @@ import { DndProvider } from 'react-dnd';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import { store } from './store';
 import App from './App';
-import './index.scss';
+import './index.css';
 import { ItemNotificationsProvider } from './components/utils/ItemNotifications';
 import { isEnvBrowser } from './utils/misc';
 
@@ -24,7 +25,10 @@ createRoot(root!).render(
     <Provider store={store}>
       <DndProvider backend={TouchBackend} options={{ enableMouseEvents: true }}>
         <ItemNotificationsProvider>
-          <App />
+          {/* Fixed, so that numbers look the same whatever language the player's system uses. */}
+          <I18nProvider locale="en-US">
+            <App />
+          </I18nProvider>
         </ItemNotificationsProvider>
       </DndProvider>
     </Provider>

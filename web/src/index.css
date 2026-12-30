@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-ext-400.css';
+@import '@fontsource/poppins/latin-ext-500.css';
+@import '@fontsource/poppins/latin-ext-600.css';
+/* Poppins has no Greek or Cyrillic letters: those come from Inter. */
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Poppins', 'Inter Variable', system-ui, sans-serif;
+}
+
+:root {
+  /* Five columns and five visible rows. The vw limit keeps both grids on screen at 4:3. */
+  --slot: min(9.6vh, 6.2vw);
+  --slot-gap: 0.375rem;
+  --ox-blur: 0px;
+  --ox-opacity: 100%;
+  --ox-duration: 180ms;
+}
+
+/* Everything is sized in rem, so the whole interface scales with the resolution (16px at 1080p). */
+html {
+  font-size: max(12px, 1.4815vh);
+}
+
+/*
+ * The game draws this page in an iframe. A `color-scheme` that differs from the
+ * parent makes Chromium paint an opaque canvas over the game, so it stays normal.
+ */
+html,
+body {
+  color-scheme: normal !important;
+  background: transparent !important;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100%;
+}
+
+/* Floating panel: the same look as the ox_lib interface, and follows its blur setting. */
+@utility ox-panel {
+  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  color: var(--overlay-foreground);
+  box-shadow: var(--overlay-shadow);
+  backdrop-filter: blur(var(--ox-blur));
+}
+
+@utility item-image {
+  background-position: center 40%;
+  background-repeat: no-repeat;
+  background-size: 56%;
+}
+
+/* Slots let the same amount through as the panel they are in. */
+@utility ox-slot {
+  background-color: color-mix(in oklab, var(--surface-secondary) var(--ox-opacity), transparent);
+}
+@utility ox-slot-hover {
+  background-color: color-mix(in oklab, var(--surface-tertiary) var(--ox-opacity), transparent);
+}
+@utility ox-slot-empty {
+  background-color: color-mix(in oklab, var(--surface-secondary) calc(var(--ox-opacity) * 0.5), transparent);
+}
+
+.modal__dialog,
+.dropdown__popover {
+  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  backdrop-filter: blur(var(--ox-blur));
+}
+
+body.inv-dragging {
+  cursor: grabbing;
+}
+
+/* No hover tooltip mid-drag; the slot itself stays a drop target. */
+body.inv-dragging .item-slot-wrapper {
+  pointer-events: none;
+}
+
+.transition-fade-enter,
+.transition-fade-exit-active {
+  opacity: 0;
+}
+.transition-fade-enter-active,
+.transition-fade-exit {
+  opacity: 1;
+}
+.transition-fade-enter-active,
+.transition-fade-exit-active {
+  transition: opacity var(--ox-duration) ease-out;
+}
+
+.transition-slide-up-enter,
+.transition-slide-up-exit-active {
+  opacity: 0;
+  translate: 0 2rem;
+}
+.transition-slide-up-enter-active,
+.transition-slide-up-exit {
+  opacity: 1;
+  translate: 0 0;
+}
+.transition-slide-up-enter-active,
+.transition-slide-up-exit-active {
+  transition:
+    opacity var(--ox-duration) ease-out,
+    translate var(--ox-duration) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='transition-fade'],
+  [class*='transition-slide-up'] {
+    transition-duration: 1ms !important;
+  }
+}

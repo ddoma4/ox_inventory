@@ -89,5 +89,14 @@
   "crafting_bench": "Barkácsasztal",
   "open_crafting_bench": "Barkácsasztal megnyitása",
   "not_enough_durability": "%s elhasználodott!",
-  "storage": "Tároló"
+  "storage": "Tároló",
+  "ui_theme": "Megjelenés",
+  "ui_give_to": "Átadás neki",
+  "action_player": "A holmijai között kutat",
+  "action_otherplayer": "Átkutat valakit",
+  "action_trunk": "Egy csomagtartóban kutat",
+  "action_glovebox": "A kesztyűtartóban kutat",
+  "action_shop": "Az árukat nézegeti",
+  "action_stash": "Egy tárolóban kutat",
+  "action_dumpster": "Egy kukában turkál"
 }

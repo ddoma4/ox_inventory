@@ -160,3 +160,6 @@ export const getItemUrl = (item: string | SlotWithItem) => {
 
   return itemData.image;
 };
+
+export const getItemLabel = (item: SlotWithItem): string =>
+  item.metadata?.label || Items[item.name]?.label || item.name;

@@ -8,10 +8,12 @@ import { useExitListener } from '../../hooks/useExitListener';
 import type { Inventory as InventoryProps } from '../../typings';
 import RightInventory from './RightInventory';
 import LeftInventory from './LeftInventory';
+import GiveList from './GiveList';
 import Tooltip from '../utils/Tooltip';
 import { closeTooltip } from '../../store/tooltip';
 import InventoryContext from './InventoryContext';
 import { closeContextMenu } from '../../store/contextMenu';
+import { applyTheme, type Theme } from '../../utils/theme';
 import Fade from '../utils/transitions/Fade';
 
 const Inventory: React.FC = () => {
@@ -29,10 +31,14 @@ const Inventory: React.FC = () => {
   useNuiEvent<{
     leftInventory?: InventoryProps;
     rightInventory?: InventoryProps;
-  }>('setupInventory', (data) => {
+    theme?: Theme;
+  }>('setupInventory', ({ theme, ...data }) => {
+    if (theme) applyTheme(theme);
     dispatch(setupInventory(data));
     !inventoryVisible && setInventoryVisible(true);
   });
+
+  useNuiEvent<Theme>('setTheme', applyTheme);
 
   useNuiEvent('refreshSlots', (data) => dispatch(refreshSlots(data)));
 
@@ -43,12 +49,13 @@ const Inventory: React.FC = () => {
   return (
     <>
       <Fade in={inventoryVisible}>
-        <div className="inventory-wrapper">
+        <div className="flex h-screen items-center justify-center gap-4">
           <LeftInventory />
           <InventoryControl />
           <RightInventory />
           <Tooltip />
           <InventoryContext />
+          <GiveList />
         </div>
       </Fade>
       <InventoryHotbar />

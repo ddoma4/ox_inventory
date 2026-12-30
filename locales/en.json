@@ -89,5 +89,14 @@
   "crafting_bench": "Crafting Bench",
   "open_crafting_bench": "Open Crafting Bench",
   "not_enough_durability": "%s does not have enough durability",
-  "storage": "Storage"
+  "storage": "Storage",
+  "ui_theme": "Appearance",
+  "ui_give_to": "Give to",
+  "action_player": "Goes through their belongings",
+  "action_otherplayer": "Searches someone",
+  "action_trunk": "Looks through a trunk",
+  "action_glovebox": "Looks through a glovebox",
+  "action_shop": "Browses the goods",
+  "action_stash": "Looks through a storage",
+  "action_dumpster": "Rummages through a dumpster"
 }

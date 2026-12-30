@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { CSSTransition } from 'react-transition-group';
+import { animationMs } from '../../../utils/theme';
 
 interface Props {
   in?: boolean;
@@ -10,7 +11,7 @@ const Fade: React.FC<Props> = (props) => {
   const nodeRef = useRef(null);
 
   return (
-    <CSSTransition in={props.in} nodeRef={nodeRef} classNames="transition-fade" timeout={200} unmountOnExit>
+    <CSSTransition in={props.in} nodeRef={nodeRef} classNames="transition-fade" timeout={animationMs()} unmountOnExit>
       <span ref={nodeRef}>{props.children}</span>
     </CSSTransition>
   );
