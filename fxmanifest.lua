@@ -8,6 +8,10 @@ version '2.48.3'
 repository 'https://github.com/overextended/ox_inventory'
 description 'Slot-based inventory with item metadata support'
 
+-- Remove the dashes in front of the line for your framework, so that its scripts find an inventory.
+-- provide 'qb-inventory' -- QBCore
+-- provide 'cobalt_inventory' -- Cobalt
+
 dependencies {
     '/server:6116',
     '/onesync',

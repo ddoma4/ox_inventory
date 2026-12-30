@@ -884,6 +884,8 @@ function Inventory.Load(id, invType, owner)
 	if result then
 		local ostime = os.time()
 
+		if server.convertStoredItems then result = server.convertStoredItems(result) or result end
+
 		for _, v in pairs(result) do
 			local item = Items(v.name)
 			if item then
