@@ -7,7 +7,7 @@ This is a modified version of [overextended/ox_inventory](https://github.com/ove
 ## What's different
 
 - **New interface.** Every screen is rebuilt with HeroUI, Tailwind CSS and Font Awesome icons. All icons and fonts are bundled.
-- **Shared theme.** Light or dark mode, accent colour, rounding, blur and animation speed come from the theme the player saved in [ddoma4/ox_lib](https://github.com/ddoma4/ox_lib). A button in the inventory opens the ox_lib appearance window.
+- **Shared theme.** Light or dark mode, accent colour, rounding and animation speed come from the theme the player saved in [ddoma4/ox_lib](https://github.com/ddoma4/ox_lib). A button in the inventory opens the ox_lib appearance window.
 - **Standalone mode.** Runs without a framework and saves each player's items by their Rockstar licence.
 - **Action text.** Players nearby see a short text above someone who has an inventory open, such as "Looks through a trunk". It never says whose inventory it is or what is in it.
 - **Give list.** When several players are nearby, you pick who gets the item from a list at the bottom of the screen.

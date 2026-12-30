@@ -17,8 +17,6 @@
   /* Five columns and five visible rows. The vw limit keeps both grids on screen at 4:3. */
   --slot: min(9.6vh, 6.2vw);
   --slot-gap: 0.375rem;
-  --ox-blur: 0px;
-  --ox-opacity: 100%;
   --ox-duration: 180ms;
 }
 
@@ -51,12 +49,11 @@ body {
   height: 100%;
 }
 
-/* Floating panel: the same look as the ox_lib interface, and follows its blur setting. */
+/* Floating panel: the same look as the ox_lib interface. */
 @utility ox-panel {
-  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
+  background-color: var(--overlay);
   color: var(--overlay-foreground);
   box-shadow: var(--overlay-shadow);
-  backdrop-filter: blur(var(--ox-blur));
 }
 
 @utility item-image {
@@ -65,21 +62,19 @@ body {
   background-size: 56%;
 }
 
-/* Slots let the same amount through as the panel they are in. */
 @utility ox-slot {
-  background-color: color-mix(in oklab, var(--surface-secondary) var(--ox-opacity), transparent);
+  background-color: var(--surface-secondary);
 }
 @utility ox-slot-hover {
-  background-color: color-mix(in oklab, var(--surface-tertiary) var(--ox-opacity), transparent);
+  background-color: var(--surface-tertiary);
 }
 @utility ox-slot-empty {
-  background-color: color-mix(in oklab, var(--surface-secondary) calc(var(--ox-opacity) * 0.5), transparent);
+  background-color: color-mix(in oklab, var(--surface-secondary) 50%, var(--overlay));
 }
 
 .modal__dialog,
 .dropdown__popover {
-  background-color: color-mix(in oklab, var(--overlay) var(--ox-opacity), transparent);
-  backdrop-filter: blur(var(--ox-blur));
+  background-color: var(--overlay);
 }
 
 body.inv-dragging {

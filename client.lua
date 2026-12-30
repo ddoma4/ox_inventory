@@ -1109,6 +1109,53 @@ local function onExitDrop(point)
 	end
 end
 
+-- lucide.dev "handbag" (ISC). Images have no text colour to inherit, so the icon is white with a dark edge.
+local dropIcon = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><g id="bag"><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></g></defs><use href="#bag" stroke="#000" stroke-opacity=".55" stroke-width="3.5"/><use href="#bag" stroke="#fff" stroke-width="2"/></svg>]]
+
+---@param point CPoint
+local function hideDropIcon(point)
+	local icon = point.icon
+
+	if icon then
+		point.icon = nil
+		pcall(function() exports.ox_lib:removeDraw(icon) end)
+	end
+end
+
+---@param point CPoint
+local function showDropIcon(point)
+	if point.icon or (point.instance and point.instance ~= currentInstance) then return end
+
+	local ok, icon = pcall(function()
+		return exports.ox_lib:drawImage({
+			svg = dropIcon,
+			coords = point.coords,
+			offset = vec3(0.0, 0.0, 0.2),
+			distance = 16.0,
+			width = 40,
+		})
+	end)
+
+	if ok and icon then
+		point.icon = icon
+	else
+		-- The standard ox_lib has no drawImage.
+		point.nearby = nearbyDrop
+	end
+end
+
+---Deletes the prop or icon of a drop, and its point.
+---@param point CPoint
+function client.clearDrop(point)
+	if point.entity then
+		Utils.DeleteEntity(point.entity)
+		point.entity = nil
+	end
+
+	hideDropIcon(point)
+	point:remove()
+end
+
 local function createDrop(dropId, data)
 	local point = lib.points.new({
 		coords = data.coords,
@@ -1123,7 +1170,8 @@ local function createDrop(dropId, data)
 		point.onEnter = onEnterDrop
 		point.onExit = onExitDrop
 	else
-		point.nearby = nearbyDrop
+		point.onEnter = showDropIcon
+		point.onExit = hideDropIcon
 	end
 
 	client.drops[dropId] = point
@@ -1158,9 +1206,7 @@ RegisterNetEvent('ox_inventory:removeDrop', function(dropId)
 
 		if point then
 			client.drops[dropId] = nil
-			point:remove()
-
-			if point.entity then Utils.DeleteEntity(point.entity) end
+			client.clearDrop(point)
 		end
 	end
 end)
@@ -1188,14 +1234,9 @@ local function setStateBagHandler(stateId)
 			-- Iterate over known drops and remove any points in a different instance (ignoring no instance)
 			for dropId, point in pairs(client.drops) do
 				if point.instance then
-					if point.instance ~= value then
-						if point.entity then
-							Utils.DeleteEntity(point.entity)
-							point.entity = nil
-						end
+					client.clearDrop(point)
 
-						point:remove()
-					else
+					if point.instance == value then
 						-- Recreate the drop using data from the old point
 						createDrop(dropId, point)
 					end

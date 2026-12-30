@@ -50,11 +50,7 @@ function client.onLogout()
 	end
 
 	for _, point in pairs(client.drops) do
-		if point.entity then
-			Utils.DeleteEntity(point.entity)
-		end
-
-		point:remove()
+		client.clearDrop(point)
 	end
 
     for _, v in pairs(Items --[[@as table]]) do

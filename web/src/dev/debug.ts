@@ -124,7 +124,6 @@ debugData<any>(
         theme: {
           mode: params.get('mode') ?? 'dark',
           accent: params.get('accent') ?? undefined,
-          blur: Number(params.get('blur') ?? 0),
           hasSelector: true,
         },
       },
